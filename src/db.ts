@@ -114,11 +114,11 @@ export async function initDB(): Promise<duckdb.AsyncDuckDBConnection> {
     conn = await db.connect()
 
     const episodesUrl = import.meta.env.PROD
-        ? 'https://raw.githubusercontent.com/tamanishi/check-rebuild-feed/refs/heads/main/Episodes.parquet'
+        ? 'https://duckdb-assets.tamanishi.net/rebuildfm/Episodes.parquet'
         : new URL('/static/episodes.parquet', window.location.origin).toString()
 
     const shownotesUrl = import.meta.env.PROD
-        ? 'https://raw.githubusercontent.com/tamanishi/check-rebuild-feed/refs/heads/main/Shownotes.parquet'
+        ? 'https://duckdb-assets.tamanishi.net/rebuildfm/Shownotes.parquet'
         : new URL('/static/shownotes.parquet', window.location.origin).toString()
 
     await conn.query(`
