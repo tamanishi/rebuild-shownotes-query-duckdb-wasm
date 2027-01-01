@@ -141,4 +141,100 @@ describe('aggregateEpisodesFromRows', () => {
         expect(out).toHaveLength(1)
         expect(out[0].shownotes).toEqual([{ title: null, link: 'https://n' }])
     })
+
+    it('merges duplicate episode rows with relative and absolute links', () => {
+        const rows: SearchRow[] = [
+            {
+                e_id: 320,
+                e_title: '320: Example',
+                e_link: 'https://rebuild.fm/320',
+                pubDate: '2024-11-22T03:00:00.000Z',
+                s_id: 100,
+                s_title: 'A',
+                s_link: 'https://a',
+            },
+            {
+                e_id: 528,
+                e_title: '320: Example',
+                e_link: '/320',
+                pubDate: '2024-11-22T03:00:00.000Z',
+                s_id: 200,
+                s_title: 'A',
+                s_link: 'https://a',
+            },
+            {
+                e_id: 528,
+                e_title: '320: Example',
+                e_link: '/320',
+                pubDate: '2024-11-22T03:00:00.000Z',
+                s_id: 201,
+                s_title: 'B',
+                s_link: 'https://b',
+            },
+        ]
+        const out = aggregateEpisodesFromRows(rows)
+        expect(out).toHaveLength(1)
+        expect(out[0].link).toBe('https://rebuild.fm/320')
+        expect(out[0].shownotes).toEqual([
+            { title: 'A', link: 'https://a' },
+            { title: 'B', link: 'https://b' },
+        ])
+    })
+
+    it('normalizes a relative episode link when only the duplicate row exists', () => {
+        const rows: SearchRow[] = [
+            {
+                e_id: 528,
+                e_title: '320: Example',
+                e_link: '/320',
+                pubDate: '2024-11-22T03:00:00.000Z',
+                s_id: null,
+                s_title: null,
+                s_link: null,
+            },
+        ]
+        const out = aggregateEpisodesFromRows(rows)
+        expect(out).toHaveLength(1)
+        expect(out[0].link).toBe('https://rebuild.fm/320')
+    })
+
+    it('keeps episodes with the same number but different titles separate', () => {
+        const rows: SearchRow[] = [
+            {
+                e_id: 292,
+                e_title: '291: First Title',
+                e_link: 'https://rebuild.fm/292',
+                pubDate: '2024-05-10T03:00:00.000Z',
+                s_id: null,
+                s_title: null,
+                s_link: null,
+            },
+            {
+                e_id: 291,
+                e_title: '291: Second Title',
+                e_link: 'https://rebuild.fm/291',
+                pubDate: '2024-05-03T03:00:00.000Z',
+                s_id: null,
+                s_title: null,
+                s_link: null,
+            },
+        ]
+        const out = aggregateEpisodesFromRows(rows)
+        expect(out).toHaveLength(2)
+    })
+
+    it('deduplicates shownotes with null title and link', () => {
+        const row: SearchRow = {
+            e_id: 1,
+            e_title: 'Ep',
+            e_link: 'https://e',
+            pubDate: '2024-01-01T00:00:00.000Z',
+            s_id: 10,
+            s_title: null,
+            s_link: null,
+        }
+        const out = aggregateEpisodesFromRows([row, { ...row, s_id: 11 }])
+        expect(out).toHaveLength(1)
+        expect(out[0].shownotes).toEqual([{ title: null, link: null }])
+    })
 })
